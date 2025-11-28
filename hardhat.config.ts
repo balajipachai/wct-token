@@ -6,11 +6,11 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const { ACCOUNT_PRIVATE_KEY } = process.env;
+const { ACCOUNT_PRIVATE_KEY, SEPOLIA_RPC_URL, ETHERSCAN_API_KEY } = process.env;
 
 const config: HardhatUserConfig = {
   solidity: {
-    version: "0.8.24",
+    version: "0.8.27",
     settings: {
       optimizer: {
         enabled: true,
@@ -25,25 +25,10 @@ const config: HardhatUserConfig = {
     tests: "./test",
   },
   networks: {
-    hardhat: {
-      accounts: {
-        count: 120,
-      },
-    },
-    local: {
-      url: "http://127.0.0.1:8545",
-      chainId: 31337,
-      accounts: [`${ACCOUNT_PRIVATE_KEY}`],
-    },
-    puppynet: {
-      url: "https://puppynet.shibrpc.com/",
-      chainId: 157,
-      accounts: [`${ACCOUNT_PRIVATE_KEY}`],
-    },
-    shibarium: {
-      url: "https://www.shibrpc.com/",
-      chainId: 109,
-      accounts: [`${ACCOUNT_PRIVATE_KEY}`],
+    sepolia: {
+      url: SEPOLIA_RPC_URL || "https://rpc.sepolia.org",
+      chainId: 11155111,
+      accounts: ACCOUNT_PRIVATE_KEY ? [`${ACCOUNT_PRIVATE_KEY}`] : [],
     },
   },
   typechain: {
@@ -53,24 +38,15 @@ const config: HardhatUserConfig = {
   defaultNetwork: "hardhat",
   etherscan: {
     apiKey: {
-      shibarium: "abc", //literally anything here will work
-      puppynet: "abc",
+      sepolia: ETHERSCAN_API_KEY || "",
     },
     customChains: [
       {
-        network: "shibarium",
-        chainId: 109,
+        network: "sepolia",
+        chainId: 11155111,
         urls: {
-          apiURL: "https://www.shibariumscan.io/api/",
-          browserURL: "https://www.shibariumscan.io/",
-        },
-      },
-      {
-        network: "puppynet",
-        chainId: 157,
-        urls: {
-          apiURL: "https://puppyscan.shib.io/api/",
-          browserURL: "https://puppyscan.shib.io/",
+          apiURL: "https://api.etherscan.io/v2/api?chainid=11155111",
+          browserURL: "https://sepolia.etherscan.io",
         },
       },
     ],

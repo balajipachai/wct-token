@@ -1,0 +1,7 @@
+{
+  "WCTModule": {
+    "defaultAdmin": "0xf518ccac8adf316b99ca226fec4359fac56db5c6",
+    "pauser": "0xf518ccac8adf316b99ca226fec4359fac56db5c6",
+    "minter": "0xf518ccac8adf316b99ca226fec4359fac56db5c6"
+  }
+}

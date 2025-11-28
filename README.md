@@ -1,188 +1,337 @@
-# Smart Contract Template Repository
+# WCT Demo Token - ERC-20 Smart Contract
 
-This repository serves as a template for creating new smart contract projects. It provides a basic structure and configuration for developing, testing, and deploying smart contracts using Hardhat.
+An ERC-20 token implementation with role-based access control and pausable functionality, built using OpenZeppelin contracts and deployed on Sepolia testnet.
+
+## Overview
+
+WCT Demo Token (WCTDemo) is a standard ERC-20 token with the following features:
+
+- Full ERC-20 compliance using OpenZeppelin's battle-tested implementation
+- Role-based access control with MINTER_ROLE and PAUSER_ROLE
+- Pausable functionality to halt all token transfers in emergency situations
+- Comprehensive unit test coverage
+
+## Features
+
+### Token Details
+
+- **Name**: WCT Demo Token
+- **Symbol**: WCTDemo
+- **Decimals**: 18 (standard ERC-20)
+- **Initial Supply**: 0 (tokens must be minted)
+
+### Access Control Roles
+
+1. **DEFAULT_ADMIN_ROLE**: Can grant and revoke other roles
+2. **MINTER_ROLE**: Can mint new tokens to any address
+3. **PAUSER_ROLE**: Can pause and unpause all token transfers
+
+### Core Functionality
+
+- **Minting**: Authorized minters can create new tokens
+- **Pausable**: Emergency pause mechanism to halt all transfers
+- **Standard ERC-20**: Transfer, approve, transferFrom, balanceOf, etc.
 
 ## Prerequisites
 
-- Node.js (v16.x or later recommended)
+- Node.js (v16.x or later)
 - npm or yarn
 - Git
+- MetaMask or another Web3 wallet with Sepolia ETH
 
-## Getting Started
+## Setup Instructions
 
-1. Create a new repository using this template:
-
-   ```bash
-   git clone <your-new-repository-url>
-   cd <your-repository-name>
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. Set up environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-   Update the `.env` file with your configuration:
-   - `ACCOUNT_PRIVATE_KEY`: Private key for deployment account
-   - `OWNER_PRIVATE_KEY`: Private key for contract owner account
-
-## Project Structure
-
-├── contracts/ # Smart contract source files
-├── tasks/ # Hardhat tasks for contract interaction
-├── test/ # Test files
-├── scripts/ # Deployment and other scripts
-├── .env.example # Example environment variables
-├── hardhat.config.ts # Hardhat configuration
-└── tsconfig.json # TypeScript configuration
-
-## Available Commands
-
-### Linting
+### 1. Clone the Repository
 
 ```bash
-npm run lint-contracts
+git clone git@github.com:balajipachai/wct-token.git
+cd wct-token
 ```
 
-### Compiling
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+```bash
+cp .env.example .env
+```
+
+Update the `.env` file with your configuration:
+
+```env
+# Your private key (with or without 0x prefix)
+ACCOUNT_PRIVATE_KEY="your-private-key-here"
+
+# Sepolia RPC URL (get from Alchemy, Infura, or use public RPC)
+SEPOLIA_RPC_URL="https://eth-sepolia.g.alchemy.com/v2/YOUR-API-KEY"
+
+# Etherscan API Key for contract verification
+ETHERSCAN_API_KEY="your-etherscan-api-key"
+```
+
+**Security Note**: Never commit your `.env` file or expose your private keys!
+
+### 4. Compile the Contract
 
 ```bash
 npm run compile
 ```
 
-### Testing
+## Running Tests
+
+The project includes comprehensive unit tests covering all functionality:
 
 ```bash
-npm run test
+npm test
 ```
 
-### Coverage
+### Test Coverage
+
+Run tests with coverage report:
 
 ```bash
 npm run coverage
 ```
 
-### Deploying
+### Test Categories
+
+The test suite covers:
+
+- **Deployment**: Initial state, role assignments, token details
+- **Minting**: Authorized minting, unauthorized attempts, pause restrictions
+- **Pausable**: Pause/unpause functionality, access control
+- **Transfers**: Standard transfers, pause restrictions
+- **Access Control**: Role granting/revoking, permission checks
+- **ERC-20 Compliance**: Standard token operations, events
+
+## Deployment
+
+### Deploy to Sepolia Testnet
+
+1. Ensure you have Sepolia ETH in your deployment account
+
+   - Get testnet ETH from [Sepolia Faucet](https://sepoliafaucet.com/)
+
+2. Deploy using Hardhat Ignition:
 
 ```bash
-npm run deploy:puppynet
-npm run deploy:shibarium
+npx hardhat ignition deploy ./ignition/modules/WCT.ts --network sepolia --parameters ignition/parameters.json
 ```
 
-```bash
-npm run deploy:local
+Or create a parameters file (`ignition/parameters.json`):
+
+```json
+{
+  "WCTModule": {
+    "defaultAdmin": "0xYourAdminAddress",
+    "pauser": "0xYourPauserAddress",
+    "minter": "0xYourMinterAddress"
+  }
+}
 ```
 
-### Running local node
+**Note**: You can use the same address for all three roles during initial deployment.
+
+### Verify the Contract on Etherscan
+
+After deployment, verify the contract using Etherscan V2 API:
 
 ```bash
+npx hardhat verify --network sepolia <CONTRACT_ADDRESS> "<ADMIN_ADDRESS>" "<PAUSER_ADDRESS>" "<MINTER_ADDRESS>"
+```
+
+Replace `<CONTRACT_ADDRESS>`, `<ADMIN_ADDRESS>`, `<PAUSER_ADDRESS>`, and `<MINTER_ADDRESS>` with actual addresses from your deployment.
+
+**Example:**
+```bash
+npx hardhat verify --network sepolia 0x1234567890123456789012345678901234567890 "0xAdmin..." "0xPauser..." "0xMinter..."
+```
+
+## Design Decisions
+
+### Architecture Choices
+
+1. **OpenZeppelin Contracts**
+
+   - Used OpenZeppelin's audited and battle-tested implementations
+   - Ensures security and standard compliance
+   - Reduces development risk and audit costs
+
+2. **Role-Based Access Control**
+
+   - Implemented using OpenZeppelin's AccessControl contract
+   - Provides flexible permission management
+   - Separates concerns: admin, minting, and pausing roles
+   - Allows for future role expansion if needed
+
+3. **Pausable Pattern**
+
+   - Integrated ERC20Pausable for emergency stop mechanism
+   - Protects against exploits or bugs discovered post-deployment
+   - Only affects transfers, not role management (admin can still grant/revoke roles when paused)
+
+4. **No Initial Supply**
+
+   - Token starts with zero supply
+   - Supply is controlled through minting with MINTER_ROLE
+   - Provides flexibility for controlled token distribution
+
+5. **Non-Upgradeable Contract**
+   - Contract does not implement upgradeability patterns (UUPS or Transparent Proxy)
+   - Code is immutable once deployed - no functions can be added or modified post-deployment
+   - Simplifies the contract and reduces attack surface
+   - Any future enhancements would require deploying a new contract version
+
+### Implementation Details
+
+1. **Multiple Override Pattern**
+
+   - The `_update` function properly overrides both ERC20 and ERC20Pausable
+   - Ensures pausable functionality works correctly with token transfers
+
+2. **Constructor Design**
+
+   - Takes three separate addresses for different roles
+   - Allows for proper separation of duties from deployment
+   - Supports using same address for multiple roles if needed
+
+3. **Security Considerations**
+   - No external calls to untrusted contracts
+   - All state-changing functions protected by access control
+   - Follows checks-effects-interactions pattern
+   - Uses latest Solidity version (0.8.27) with built-in overflow protection
+
+## Assumptions
+
+1. **Role Assignment**
+
+   - Assumes deployer will provide valid addresses for all three roles
+   - Roles can be the same address or different addresses based on use case
+
+2. **No Burning Mechanism**
+
+   - Token includes minting but not burning functionality
+   - Contract is non-upgradeable, so burning cannot be added post-deployment
+   - A new contract would need to be deployed if burning functionality is required
+
+3. **No Maximum Supply**
+
+   - No cap on total supply
+   - Minters have unlimited minting capability (controlled by role)
+
+4. **Standard Decimals**
+
+   - Uses 18 decimals (standard for most ERC-20 tokens)
+   - Compatible with most wallets and exchanges
+
+5. **Network Deployment**
+   - Designed for Ethereum and EVM-compatible networks
+   - Gas optimizations follow standard patterns
+
+## Contract Structure
+
+```solidity
+contracts/
+└── WCT.sol                 # Main WCTDemoToken contract
+
+Contract Inheritance:
+WCTDemoToken
+├── ERC20                   # Standard token functionality
+├── ERC20Pausable          # Pause mechanism
+└── AccessControl          # Role-based permissions
+```
+
+## Project Structure
+
+```
+.
+├── contracts/
+│   └── WCT.sol            # WCTDemoToken contract
+├── test/
+│   └── WCT.test.ts        # Comprehensive unit tests
+├── ignition/
+│   └── modules/
+│       └── WCT.ts         # Deployment module
+├── hardhat.config.ts      # Hardhat configuration
+├── package.json           # Dependencies
+├── .env.example          # Environment template
+└── README.md             # This file
+```
+
+## Interacting with the Contract
+
+### Using Etherscan
+
+Once verified, you can interact with the contract directly on Etherscan:
+
+1. Go to `https://sepolia.etherscan.io/address/YOUR_CONTRACT_ADDRESS`
+2. Navigate to "Contract" → "Write Contract"
+3. Connect your wallet
+4. Execute functions based on your role permissions
+
+## Dependencies
+
+### Core Dependencies
+
+- **@openzeppelin/contracts**: ^5.4.0 - Standard contract implementations
+- **hardhat**: ^2.22.15 - Development environment
+- **@nomicfoundation/hardhat-toolbox**: ^5.0.0 - Essential Hardhat plugins
+- **dotenv**: ^16.4.5 - Environment variable management
+
+## Development Commands
+
+```bash
+# Lint contracts
+npm run lint-contracts
+
+# Compile contracts
+npm run compile
+
+# Run tests
+npm run test
+
+# Generate coverage report
+npm run coverage
+
+# Run local Hardhat node
 npx hardhat node
 ```
 
-## Adding New Contracts
+## Security Considerations
 
-1. Create a new contract file in the `contracts/` directory:
+1. **Access Control**: All privileged functions are protected by role checks
+2. **Pausability**: Emergency stop mechanism for critical situations
+3. **Standard Compliance**: Uses OpenZeppelin's audited implementations
+4. **No Reentrancy**: No external calls that could lead to reentrancy attacks
+5. **Integer Overflow**: Solidity 0.8.x has built-in overflow protection
 
-   ```solidity
-   // contracts/YourContract.sol
-   // SPDX-License-Identifier: MIT
-   pragma solidity ^0.8.24;
+## Future Enhancements
 
-   contract YourContract {
-       // Your contract code
-   }
-   ```
+Since the contract is non-upgradeable, the following enhancements would require deploying a new version of the contract:
 
-2. Create corresponding test file in `test/` directory:
-
-   ```typescript
-   // test/YourContract.test.ts
-   import { expect } from "chai";
-   import { ethers } from "hardhat";
-
-   describe("YourContract", function () {
-     // Your test cases
-   });
-   ```
-
-## Creating Tasks
-
-1. Create a new task file in the `tasks/` directory:
-
-   ```typescript
-   // tasks/your-task.ts
-   import { task } from "hardhat/config";
-
-   task("task-name", "Task description")
-     .addParam("param", "Parameter description")
-     .setAction(async (taskArgs, hre) => {
-       // Task implementation
-     });
-   ```
-
-2. Register the task in `hardhat.config.ts`:
-   ```typescript
-   require("./tasks/your-task");
-   ```
-
-## Networks Configuration
-
-The template supports multiple networks:
-
-- `hardhat`: Local development network
-- `local`: Local network (http://127.0.0.1:8545)
-- Additional networks can be configured in `hardhat.config.ts`
-
-To deploy to a specific network:
-
-```bash
-npm run deploy:<network>
-```
-
-## Verification
-
-Contract verification is configured for supported networks. To verify:
-
-```bash
-npx hardhat verify --network <network-name> <contract-address> [constructor-arguments]
-```
-
-## Best Practices
-
-1. Always write tests for new contracts
-2. Use proper error handling and events
-3. Follow Solidity style guide
-4. Document your code using NatSpec
-5. Use TypeScript for tasks and tests
-6. Keep dependencies updated
-7. Use proper access control mechanisms
-
-## Security
-
-- Never commit private keys or sensitive data
-- Always use `.env` for sensitive configuration
-- Run security analysis tools before deployment
-- Consider getting audits for production contracts
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a new Pull Request
+- Add burning mechanism with BURNER_ROLE
+- Implement maximum supply cap
+- Add vesting schedules for controlled token distribution
+- Implement snapshot functionality for governance
+- Add permit functionality (ERC-2612) for gasless approvals
+- Implement upgradeability pattern (UUPS or Transparent Proxy) for future modifications
 
 ## License
 
 MIT
 
+## Resources
+
+- [OpenZeppelin Contracts](https://docs.openzeppelin.com/contracts/)
+- [Hardhat Documentation](https://hardhat.org/docs)
+- [ERC-20 Standard](https://eips.ethereum.org/EIPS/eip-20)
+- [Sepolia Testnet](https://sepolia.dev/)
+- [Sepolia Faucet](https://sepoliafaucet.com/)
+
 ## Support
 
-For support and questions, please open an issue in the repository.
+For questions or issues, please open an issue in the GitHub repository.
