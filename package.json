@@ -1,0 +1,22 @@
+{
+  "name": "smartcontract-template",
+  "scripts": {
+    "lint-contracts": "hardhat check",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "coverage": "hardhat coverage --solcoverjs ./.solcover.ts",
+    "deploy": "hardhat run scripts/deploy.ts",
+    "deploy:puppynet": "hardhat run scripts/deploy.ts --network puppynet",
+    "deploy:shibarium": "hardhat run scripts/deploy.ts --network shibarium"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@nomiclabs/hardhat-etherscan": "^3.1.8",
+    "@openzeppelin/contracts-upgradeable": "^5.1.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.15"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0"
+  }
+}
